@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: microservice
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: backend}
+  template:
+    metadata: {labels: {app: backend}}
+    spec:
+      containers:
+        - name: backend
+          image: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/eks-microservice-backend:IMAGE_TAG
+          ports: [{containerPort: 5000}]
+          env:
+            - {name: PORT, value: "5000"}
+            - {name: DB_HOST, value: REPLACE_WITH_RDS_ENDPOINT}
+            - name: DB_PORT
+              valueFrom: {configMapKeyRef: {name: backend-config, key: DB_PORT}}
+            - name: DB_NAME
+              valueFrom: {configMapKeyRef: {name: backend-config, key: DB_NAME}}
+            - name: DB_USER
+              valueFrom: {secretKeyRef: {name: backend-db-secret, key: DB_USER}}
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: backend-db-secret, key: DB_PASSWORD}}
+          readinessProbe: {httpGet: {path: /health, port: 5000}}
+          livenessProbe: {httpGet: {path: /health, port: 5000}}

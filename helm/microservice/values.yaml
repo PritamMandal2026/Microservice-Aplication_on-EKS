@@ -1,0 +1,16 @@
+namespace: microservice
+frontend:
+  image:
+    repository: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/eks-microservice-frontend
+    tag: IMAGE_TAG
+  replicas: 2
+backend:
+  image:
+    repository: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/eks-microservice-backend
+    tag: IMAGE_TAG
+  replicas: 2
+  dbHost: REPLACE_WITH_RDS_ENDPOINT
+  dbPort: "5432"
+  dbName: microservice
+ingress:
+  enabled: true
